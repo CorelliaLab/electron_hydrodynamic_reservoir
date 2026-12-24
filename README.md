@@ -12,3 +12,7 @@ This is a dimensionless computational experiment. Probes sample simulated moment
 * [Toolkit and experiment protocol](Protocol.md) covers recorded data, numerical controls and limitations. Run `node validate.js` to reproduce the [results](Results.md).
 
 The original notebooks and manuscript remain unchanged. The new analysis is a research prototype and has not undergone independent peer review.
+
+## Probe placement study
+
+[Eight-probe search, geometry comparison and physical limits](Placement.md) includes the frozen layouts, reproduction steps and drive sensitivity. In the simulator select **Optimized eight** or **Open chamber**, then **Load and test**. Use the same noise setting for comparisons. The matched test uses the model dropdown for its first run and a linear baseline for its second.

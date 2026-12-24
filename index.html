@@ -7,10 +7,12 @@
 <main><header><div><h1>VORTEX</h1><small>CORELLIA LAB &nbsp; / &nbsp; TRANSPORT EXPERIMENT 01</small></div><span class="tag">D2Q9 &nbsp;·&nbsp; 64 × 32 &nbsp;·&nbsp; LATTICE UNITS</span></header>
 <section><article>
 <div class="line"><h2>Current chamber</h2><div><button id="pause">Pause</button> <button id="reset">Reset</button></div></div>
+<div class="line" style="margin-top:14px"><label>Probe layout <select id="layout"><option>Original eight</option><option>Optimized eight</option><option>Open chamber</option><option>Noise-aware eight</option></select></label><button id="apply">Load and test</button></div>
 <canvas id="map" width="960" height="480" aria-label="Simulated current vectors and eight draggable probes"></canvas>
 <div class="line"><small>← coral &nbsp; −jₓ &nbsp; / &nbsp; +jₓ &nbsp; aqua →</small><small>Auto scale ±<span id="scale"></span></small></div>
 <p>Drag a numbered probe to sample signed horizontal current. The channel wraps left to right. Arrows show local flow direction.</p>
 <div class="line"><select id="model" aria-label="Transport"><option value="1">Quadratic transport</option><option value="0">Linear control</option></select><select id="drive" aria-label="Preview drive"><option>Pulse train</option><option>Sine</option><option>Random</option><option>Zero</option></select><button id="inject">Inject pulse</button></div>
+<details><summary>How do these modes differ?</summary><p>Both flows remember earlier pulses. In the linear control, responses simply add. Quadratic transport includes products of momentum components, so a new pulse can interact with what the previous pulse left behind. The matched test asks whether a linear readout can recover that interaction.</p></details>
 <div class="controls" id="controls"></div>
 <hr><div class="line"><small>PREVIEW &nbsp; / &nbsp; drive in gold · probe 1 in aqua</small><small id="peak"></small></div>
 <canvas id="trace" width="800" height="106"></canvas>
@@ -18,6 +20,7 @@
 <article>
 <div class="line"><h2>Black-box SysID</h2><b id="n">8 channels</b></div>
 <label><input type="checkbox" id="blind" checked> Restrict analysis to probes</label>
+<label><input type="checkbox" id="noise"> Add test and training noise (±0.0001)</label>
 <p id="scope"></p>
 <button id="run" class="primary">Run matched test</button> <button id="save" disabled>Export</button>
 <div id="bar"><div id="progress"></div></div><p id="msg" role="status"></p>

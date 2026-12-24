@@ -25,7 +25,7 @@ function reset(defaults=false){
     if(defaults)el(k).value=v
     params[k]=+el(k).value;put('o'+k,params[k])
   }
-  if(defaults){el('model').value='1';el('blind').checked=true;el('drive').selectedIndex=0}
+  if(defaults){el('layout').selectedIndex=0;el('noise').checked=false;el('model').value='1';el('blind').checked=true;el('drive').selectedIndex=0}
   params.advect=!!+el('model').value
   chamber=new Chamber(params)
   pads=defaults||!pads?chamber.probes():pads.map(i=>chamber.nearest(i%64,i>>6))
@@ -69,6 +69,19 @@ map.onlostpointercapture=()=>drag=-1
 el('pause').onclick=()=>{paused=!paused;put('pause',paused?'Resume':'Pause')}
 el('reset').onclick=()=>{reset(true);paused=false;put('pause','Pause')}
 el('inject').onclick=()=>{pulse=3;if(paused)el('pause').click()}
+el('apply').onclick=()=>{
+  const index=el('layout').selectedIndex,noise=el('noise').checked
+  reset(true)
+  el('layout').selectedIndex=index
+  el('noise').checked=noise
+  if(index>0){
+    pads=[[548,608,237,539,490,170,664,982],[351,359,663,172,345,688,165,161],[101,791,675,411,492,480,293,161]][index-1]
+    if(index>=2)el('radius').value='0'
+    reset()
+  }
+  return run()
+}
+el('noise').onchange=clear
 el('blind').onchange=clear;el('model').onchange=()=>reset()
 function advance(){
   if(paused)return
@@ -89,19 +102,19 @@ function measure(data){
 }
 async function run(){
   clear()
-  const id=serial,blind=el('blind').checked,records=[]
+  const id=serial,blind=el('blind').checked,noise=el('noise').checked,records=[]
   let count=0
   try{
     for(const advect of params.advect?[true,false]:[false]){
       const data={}
       for(const [key,seed] of [['train',12],['test',1012]]){
-        const c=new Chamber({...params,advect}), r=rng(seed),rows=[]
+        const c=new Chamber({...params,advect}), r=rng(seed),jitter=rng(seed+2000),rows=[]
         const extra=Array.from({length:12},(_,k)=>c.nearest(5+10*(k%6),k<6?13:18))
         for(let t=0;t<1104;t++){
           if(id!==serial)return
           const row=c.sample(r(),pads)
           if(!blind)for(const i of extra)row.push(c.j[i],c.v[i])
-          if(t>=80)rows.push(row)
+          if(t>=80)rows.push(noise?row.map((v,i)=>i?v+.0001*jitter():v):row)
           if(t%48===0){
             put('msg',(advect?'Quadratic':'Linear')+' · '+key+' · '+t+' / 1104')
             el('progress').style.width=(100*(count+t/1104)/(params.advect?4:2))+'%'
@@ -113,7 +126,7 @@ async function run(){
       records.push({advect,...data,metrics:await measure(data)})
       if(id!==serial)return
     }
-    last={params:{...params},pads:[...pads],blind,train:records[0].train,test:records[0].test,metrics:records[0].metrics,control:records[records.length-1]}
+    last={params:{...params},pads:[...pads],blind,noise,train:records[0].train,test:records[0].test,metrics:records[0].metrics,control:records[records.length-1]}
     el('save').disabled=false
     const m=last.metrics,f=x=>x==null?'—':x.toFixed(4)
     put('prod',f(m.product));put('base',f(last.control.metrics.product));put('dim',f(m.dimension));put('sq',f(m.legendre2))
