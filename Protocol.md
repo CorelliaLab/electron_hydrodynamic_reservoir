@@ -2,7 +2,7 @@
 
 ## First run
 
-Download the repository ZIP, extract it and open simulator.html with fluid.js, sysid.js and lab.js alongside it. Alternatively run `python -m http.server 8000 --bind 127.0.0.1` in the extracted directory and visit http://127.0.0.1:8000/simulator.html. No external assets, packages or network services are required.
+Download the repository ZIP, extract it and open simulator.html with fluid.js, sysid.js and guided-lab.js alongside it. Alternatively run `python -m http.server 8000 --bind 127.0.0.1` in the extracted directory and visit http://127.0.0.1:8000/simulator.html. No external assets, packages or network services are required.
 
 1. Allow the first matched test to finish. For seed 12 the default score is approximately −0.0043. Export saves the two raw records, scores, settings and the linear comparison.
 2. Clear **Restrict analysis to probes**. Run again. The score should be about 0.2223. These are identical dynamics sampled at additional sites. This mode still does not expose all microscopic degrees of freedom.

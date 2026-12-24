@@ -42,7 +42,7 @@ async function check(){
   for(let i=0;i<720;i++)step()
   for(let i=0;i<4;i++){tabs[i].click();assert.equal(get('count').textContent,'0'+(i+1))}
   get('next').click();assert.equal(location.href,'simulator.html?layout=2')
-  const lab=execute(['fluid.js','sysid.js','lab.js'],'return {advance,run}')
+  const lab=execute(['fluid.js','sysid.js','guided-lab.js'],'return {advance,run}')
   for(let i=0;i<200;i++)lab.advance()
   for(let i=0;get('save').disabled&&i<500;i++)await new Promise(f=>setTimeout(f,50))
   assert.equal(get('prod').textContent,'0.2763')
