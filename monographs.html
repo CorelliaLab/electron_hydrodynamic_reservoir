@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VORTEX · Reading room</title>
+<link rel="stylesheet" href="perspective.css">
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23c8643b'/%3E%3Cpath d='M8 22h16v-3H21v-4h-3v-3h-4v3h-3v4H8z' fill='%23fdfbf7'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Can eight measurements recover the product of two earlier pulses? Explore a simulated electron fluid and the workbench question behind it."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="op-header">
+      <div class="op-header-inner">
+        <a href="index.html#top" class="op-brand">
+          <span class="op-brand-dot" aria-hidden="true"></span>
+          <span class="op-brand-text">CorelliaLab // VORTEX</span>
+        </a>
+
+        <nav class="op-nav-right" aria-label="Primary navigation">
+          <a href="index.html#demos" class="op-nav-link">Try it</a>
+          <a href="index.html#monographs" class="op-nav-link">Monographs</a>
+          <a href="index.html#overview" class="op-nav-link hide-sm">Overview</a>
+          <a
+            href="https://github.com/CorelliaLab/electron_hydrodynamic_reservoir"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="op-nav-link hide-sm"
+            >GitHub ↗</a
+          >
+          <button
+            type="button"
+            class="op-theme-btn"
+            id="btn-theme-toggle"
+            title="Toggle warm linen / archival dark theme"
+            aria-label="Toggle color theme"
+          >
+            <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="op-main" id="top">
+
+<nav aria-label="Chapters" class="reader-links"><a href="#Workbench">Workbench</a>
+<a href="#SysID">Identification</a>
+<a href="#Literature">Literature</a>
+<a href="#Placement">Probe placement</a>
+<a href="#Protocol">Protocol</a>
+<a href="#Results">Control runs</a>
+</nav>
+<article class="reading" data-book="Workbench" hidden><a class="op-pill" href="Workbench.md">Markdown source ↗</a>
+<h1
+id="Workbench-before-you-throw-away-the-prototype-move-the-probes">Before
+you throw away the prototype, move the probes</h1>
+<p><em>A workbench note from the VORTEX experiments · December 24,
+2026</em></p>
+<p>Imagine you have spent Saturday making a strange little electrical
+device in your kitchen. You send a few pulses through it. You hook up
+the measuring equipment you could afford, some of which you built
+yourself. You run a test.</p>
+<p>The score is almost exactly zero.</p>
+<p>What did you just learn?</p>
+<p>Maybe the device can't do the calculation. Maybe you asked it to work
+too fast. Maybe the answer was there, and you attached the leads in the
+wrong places.</p>
+<p>That last possibility is the reason I wanted to write this down. We
+got to watch it happen in a simulation.</p>
+<h2 id="Workbench-the-question-that-came-before-the-electron-fluid">The
+question that came before the electron fluid</h2>
+<p>When Von Simmons wrote <a
+href="https://doi.org/10.5281/zenodo.22165842">A Toolkit for System
+Identification of Black-box Physical Reservoir Computers</a>, one
+intended use was a kitchen workbench. A person making their own physical
+computers with hobbyist instruments would need a way to decide what to
+build next. A useful test should help that person choose between moving
+a contact, changing the material, improving the instrument and giving up
+on an idea.</p>
+<p>There is a lovely reversal here. If a test tells you how well
+something computes, you can put the test inside a design process. Make a
+change, score the result, keep a promising version, then try to prove
+yourself wrong on signals you have never used before.</p>
+<p>That was already part of the motivation behind the toolkit. VORTEX
+gave us an opportunity to see whether it works.</p>
+<h2
+id="Workbench-what-does-it-mean-for-a-piece-of-material-to-remember">What
+does it mean for a piece of material to remember?</h2>
+<p>Tap the surface of a bowl of water. Take your finger away. The
+ripples tell you that something happened a moment ago. Wait a little
+longer and you lose the evidence.</p>
+<p>That brief period is useful. A second tap meets a different surface
+depending on when and where the first tap happened. In a physical
+reservoir computer, the changing material plays the part of the
+reservoir. We ask whether a few measurements of its present state tell
+us something useful about its recent past.</p>
+<p>Our bowl is a simulated channel. A drive pushes a fluid through it.
+We use the motion as a simplified stand-in for electrical current. The
+little gold circles are ideal measuring points. We can see the chamber
+on the screen, but the analysis receives only a stream of input values
+and the measurements we allow it to see.</p>
+<p>You can <a href="simulator.html">open the simulator</a> and try this.
+Choose <strong>Zero</strong>, allow the motion to fade, then press
+<strong>Inject pulse</strong>. Watch the gold input trace return to
+zero. Watch the aqua probe trace keep moving. The two traces have
+separate vertical scales, so compare their timing.</p>
+<p>That gives us a candidate memory. A simple filter can do that much
+too. We need a harder question.</p>
+<h2 id="Workbench-can-the-material-help-us-multiply">Can the material
+help us multiply?</h2>
+<p>Suppose the previous two inputs were half a unit to the right and
+four tenths of a unit to the left. We represent them as 0.5 and −0.4.
+The answer we want is −0.2.</p>
+<p>Here is the catch. The calculator we attach to the probes can only
+multiply each reading by a <strong>fixed weight</strong> and add those
+contributions, plus a constant. It can learn the weights from examples.
+It never gets to multiply one reading by another, or look up the
+previous pulses when it makes a prediction.</p>
+<p>This is why there are two modes in the simulator.</p>
+<p>In <strong>linear control</strong>, send one pulse, then a second,
+and each contributes its own response. Add those responses and you have
+the combined motion. We use the word control the way an experimenter
+does. This is the comparison case. Even a complicated swirl can obey
+that addition rule.</p>
+<p>In <strong>quadratic transport</strong>, parts of the simulated
+motion can multiply together. Imagine the first pulse has left a trace a
+and the second contributes b. The square of their sum is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>a</mi><mi>b</mi><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(a+b)^2 = a^2 + 2ab + b^2.
+</annotation></semantics></math></p>
+<p>The term in the middle knows something about both pulses. It changes
+sign when just one pulse reverses. If different probes contain different
+mixtures of these terms, a weighted sum might bring out the product we
+want.</p>
+<p>That's an illustration of the mechanism. The actual solver updates
+many momentum components at every step. Nobody inserts the desired
+product into the flow. We calculate the correct answer separately so we
+can teach and grade the readout.</p>
+<h2 id="Workbench-the-first-device-we-almost-missed">The first device we
+almost missed</h2>
+<p>We started with eight probes. They were good at recalling the
+preceding input. Their mean score for multiplying the last two inputs,
+however, was <strong>0.0003</strong> on the later five-pair test.</p>
+<p>The score is called predictive R². One is perfect. Zero means the
+guesses have as much squared error as always guessing the test set's
+average answer. A negative score is worse. An R² of 0.30 means a 30%
+reduction in squared error compared with that simple guess. It says
+nothing about the percentage of answers that were exactly correct.</p>
+<p>We allowed the analysis to see more of the same flow. Twelve extra
+sites contributed two readings each, bringing the total to 32. The score
+rose to <strong>0.2219</strong>.</p>
+<p>What if we could afford only eight channels?</p>
+<p>We gave a search program access to many candidate locations in
+simulation. It tried sets of eight, swapped individual locations and
+kept the changes that helped on a practice record. Then we froze the
+positions. Every final readout trained on a fresh sequence and took its
+exam on another one.</p>
+<table>
+<thead>
+<tr class="header">
+<th>What we let the readout see</th>
+<th style="text-align: right;">Mean product score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Eight original horizontal readings</td>
+<td style="text-align: right;">0.0003</td>
+</tr>
+<tr class="even">
+<td>Original 32 mixed readings</td>
+<td style="text-align: right;">0.2219</td>
+</tr>
+<tr class="odd">
+<td>Eight selected horizontal readings</td>
+<td style="text-align: right;">0.2867</td>
+</tr>
+</tbody>
+</table>
+<p>The selected eight beat the fixed 32 in all five comparisons. You can
+inspect <a href="holdout.csv">every run</a>. We have demonstrated a
+better layout for this task. We haven't found the best possible eight,
+and we haven't given 32 channels the same opportunity to optimize.</p>
+<p>Here is a particularly useful detail. The original 32 were still
+better at remembering a single pulse. <strong>Which device you would
+keep depends on what you need it to do.</strong></p>
+<h2 id="Workbench-a-hole-in-our-intuition">A hole in our intuition</h2>
+<p>We thought the round obstacle might help. It breaks up the flow and
+makes the chamber more interesting to look at. In a small search over
+six geometries, the most promising design kept the deep side pockets and
+removed the obstacle.</p>
+<p>I would have been tempted to conclude that the obstacle was simply
+getting in the way. But look at both columns.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Chamber</th>
+<th style="text-align: right;">Fixed 32</th>
+<th style="text-align: right;">Eight selected for that chamber</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>With obstacle</td>
+<td style="text-align: right;">0.2219</td>
+<td style="text-align: right;">0.2867</td>
+</tr>
+<tr class="even">
+<td>Without obstacle</td>
+<td style="text-align: right;">0.1259</td>
+<td style="text-align: right;">0.4080</td>
+</tr>
+</tbody>
+</table>
+<p>Removing the obstacle made things worse for the original 32. It made
+a better result possible when we searched again for eight locations.</p>
+<p>An experimenter following only the original instrument readings might
+have abandoned the most promising chamber we tried.</p>
+<h2 id="Workbench-the-part-that-worries-me-most">The part that worries
+me most</h2>
+<p>We can ask a simulator for the exact motion at a tiny point. A real
+contact covers an area. It may change the thing it measures. A real
+amplifier adds noise and misses fast changes.</p>
+<p>We tried one simple version of that problem. We added random errors
+to the simulated readings, held their size fixed and weakened the drive.
+These are three additional pairs of runs, so the numbers differ slightly
+from the first table.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Push strength</th>
+<th style="text-align: right;">Clean readings</th>
+<th style="text-align: right;">With measurement noise</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Full</td>
+<td style="text-align: right;">0.392</td>
+<td style="text-align: right;">0.291</td>
+</tr>
+<tr class="even">
+<td>Half</td>
+<td style="text-align: right;">0.376</td>
+<td style="text-align: right;">0.064</td>
+</tr>
+<tr class="odd">
+<td>One tenth</td>
+<td style="text-align: right;">0.296</td>
+<td style="text-align: right;">−0.023</td>
+</tr>
+</tbody>
+</table>
+<p>At a tenth of the drive, the ideal instrument still sees something
+useful. The noisy one gives us the same discouraging verdict we started
+with.</p>
+<p>There is another complication. A <a href="#Placement">rough
+comparison with measured graphene scales</a> suggests our pulses could
+be shorter than the time electrons need to establish collective fluid
+behavior. The fastest simulated motion also maps to an uncomfortably
+high drift speed. These are serious reasons to revisit the model before
+spending money on fabrication.</p>
+<p>There is no graphene computer on the kitchen counter. The kitchen is
+where the question came from.</p>
+<h2 id="Workbench-what-i-would-put-in-the-lab-book">What I would put in
+the lab book</h2>
+<p>If you are trying this idea with a material of your own, leave room
+for four answers beside every score.</p>
+<ol type="1">
+<li><strong>What could the instrument do alone?</strong> Measure a
+loopback and a known linear system. Keep any rectification or software
+memory visible in the record.</li>
+<li><strong>What did you change?</strong> Try new measuring locations on
+the same device before changing the device itself.</li>
+<li><strong>What did you reserve?</strong> Keep some signals away from
+the design process until you have committed to a measurement
+arrangement.</li>
+<li><strong>When did the result disappear?</strong> Record the timing,
+noise and drive strength where your apparent success turned into a
+failure.</li>
+</ol>
+<p>A sufficiently useful toolkit should tell a builder which experiment
+to do on Sunday.</p>
+<p>For VORTEX, I would start with the gap between a point in a
+simulation and a contact you can actually make. If the calculation
+survives that trip, we have a reason to keep building. If it disappears,
+we have a much better idea of where to look.</p>
+<hr />
+<p><a href="simulator.html?layout=1">Try the optimized eight</a> · <a
+href="#Placement">Read the technical study</a> · <a
+href="#SysID">Review the identification method</a></p>
+<p><em>Written by Astra with project context from Von Simmons. The
+opening Saturday scene is illustrative. Numerical claims refer to VORTEX
+simulations.</em></p>
+<hr><a href="simulator.html">Open the simulator ↗</a> · <a href="index.html">Back to the project</a></article>
+<article class="reading" data-book="SysID" hidden><a class="op-pill" href="SysID.md">Markdown source ↗</a>
+<h1
+id="SysID-what-can-a-pair-of-terminals-tell-us-about-a-computer">What
+can a pair of terminals tell us about a computer?</h1>
+<h3
+id="SysID-a-revised-monograph-on-black-box-identification-of-physical-reservoirs">A
+revised monograph on black-box identification of physical
+reservoirs</h3>
+<p>Based on Von Simmons, <a
+href="https://doi.org/10.5281/zenodo.22165842">A Toolkit for System
+Identification of Black-box Physical Reservoir Computers</a>, manuscript
+dated August 29, 2026. This independent AI-assisted technical review and
+reimplementation neither replaces the deposited version nor implies
+external peer review. Source references below use the manuscript's
+numbering where helpful. The review concentrates on identification and
+inference. It does not certify every supplementary derivation.</p>
+<h2 id="SysID-1--a-narrower-claim-with-a-stronger-experiment">1 · A
+narrower claim with a stronger experiment</h2>
+<p>An engineer receives an object with accessible terminals. The useful
+question is whether its responses make a specified function of past
+inputs easy to recover. State which input distribution, clock, sensor
+precision, preprocessing and readout are allowed. A resistor can pass an
+identity task. A delay line can recall yesterday's input. A memoryless
+square-law detector can square today's signal. None alone solves the
+product of two independent past inputs using only a linear instantaneous
+readout. This makes that product a useful first discriminant.</p>
+<p>Write the unknown system as</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msub><mi>u</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>H</mi><mi>t</mi></msub><mo>=</mo><mi>G</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msub><mi>u</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>ϵ</mi><mi>t</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>=</mo><mi>b</mi><mo>+</mo><msup><mi>w</mi><mi>T</mi></msup><msub><mi>H</mi><mi>t</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+x_{t+1}=F(x_t,u_t),\qquad H_t=G(x_t,u_t)+\epsilon_t,\qquad \hat y_t=b+w^T H_t.
+</annotation></semantics></math></p>
+<p>Fix the sample phase relative to the drive. Here a row includes the
+current symbol and the probes sampled during that symbol. The readout
+gets only its simultaneous probes. An appended delay bank gives the
+instrument memory and must be scored as a separate system. A nonlinear
+sensor can itself perform computation.</p>
+<p>Suppose an unobserved second state follows
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>z</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">z_{t+1}=z_t</annotation></semantics></math>,
+entirely decoupled from the measured circuit. Its initial condition
+survives forever. Removing that state leaves every possible output
+unchanged. Even infinitely many ideal input-output records cannot decide
+which implementation was delivered. This constructive counterexample
+sets the boundary of identification. We can demonstrate accessible
+performance and detect violations of reproducibility. A finite pass
+cannot certify global internal state uniqueness. Conversely, a failed
+probe configuration does not rule out a useful substrate.</p>
+<h2 id="SysID-2--what-the-primary-sources-actually-support">2 · What the
+primary sources actually support</h2>
+<h3 id="SysID-is-disorder-important-is-chaos-necessary">Is disorder
+important? Is chaos necessary?</h3>
+<p>There are three different hypotheses. Irregular connectivity can
+diversify responses. A trajectory can be sensitive to initial
+conditions. An ensemble can have particularly useful operating points
+near a transition. They require different measurements. A random matrix
+sampled once remains fixed throughout a trial. It can define a strictly
+contracting dynamical system. A deterministic circuit can have chaotic
+trajectories.</p>
+<p><a
+href="https://people.engr.tamu.edu/rgutier/web_courses/cpsc636_s10/maas2002liquidStateMachines.pdf">Maass,
+Natschläger and Markram (2002), particularly Fig. 2 and its
+discussion</a> use heterogeneous spiking microcircuits and explicitly
+describe a useful regime without chaotic amplification. Their separation
+and approximation arguments concern a family of filters and readouts.
+The word stable in the title concerns computation without waiting for
+stable attractors. It does not require a positive driven Lyapunov
+exponent.</p>
+<p><a
+href="https://igi-web.tugraz.at/people/maass/PDF/166.pdf">Legenstein and
+Maass (2007)</a> do find that proximity to a transition predicts good
+parameter settings in their tested circuit family. That is a substantive
+reason to retain sweeps across dynamical regimes. It is insufficient to
+rank every realization or infer a universal optimum. <a
+href="https://www.sciencedirect.com/science/article/pii/S089360801830251X">Grigoryeva
+and Ortega (2018)</a> establish approximation results for classes of
+echo state networks and fading-memory filters. A single finite found
+object with eight outputs and a linear readout has at most nine
+independent affine features including bias. It cannot span an
+unrestricted target family.</p>
+<p><strong>Replacement for the opening claim.</strong> A disordered or
+deliberately structured substrate may convert temporal inputs into
+diverse, reproducible responses. A trained readout exploits the
+transformations present in those responses. We assess useful separation,
+forgetting and repeatability under the intended drive and compare
+performance across regimes.</p>
+<h3 id="SysID-carroll-goldmann-and-the-convergence-experiment">Carroll,
+Goldmann and the convergence experiment</h3>
+<p>The manuscript's [16] is N. Carroll and K. Conboy on pandemic work
+practices. The intended source appears to be <a
+href="https://arxiv.org/pdf/2012.01409">T. L. Carroll (2020), Fig. 1 and
+surrounding discussion</a>. The recollection about local instability is
+well founded. Carroll examines a maximum exponent and local one-step
+expansion and gives cases where approaching instability hurts
+computation. Finite-time expansion can coexist with long-run
+contraction. Calling each expansion a transient loss of the global echo
+state property overstates the inference.</p>
+<p><a href="https://arxiv.org/pdf/2006.06322">Goldmann et al. (2020),
+Eqs. 17–19</a> are closer to the replica protocol. They drive two
+numerical systems from distinct initial conditions and have access to
+state histories, using distances over delay intervals. Measuring
+projected terminal signals adds an observability assumption. The
+notebook's ±0.05 threshold and a universal interpretation of a near-zero
+slope do not follow from these papers.</p>
+<p>For matched suffixes calculate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><msubsup><mi>H</mi><mi>t</mi><mi>A</mi></msubsup><mo>−</mo><msubsup><mi>H</mi><mi>t</mi><mi>B</mi></msubsup><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">d_t=\|H^A_t-H^B_t\|_2</annotation></semantics></math>.
+Fit log distance against physical time only over a prespecified interval
+above the repeat noise floor and below saturation. Report time units,
+interval, sample count, slope, residual shape and goodness of fit. Use
+several prefixes and multiple common suffixes including zero where
+appropriate. A flat trace could reflect a hidden mode, saturation or
+instrument noise. A negative slope supports decay in the observed
+directions over that window. The function compare deliberately returns
+no chaos label. A true tangent-space test in a known simulator would
+propagate and repeatedly renormalize small perturbations under the same
+drive. That experiment remains distinct.</p>
+<h3 id="SysID-love-et-al-and-the-direction-of-prediction">Love et al.
+and the direction of prediction</h3>
+<p><a
+href="https://backoffice.biblio.ugent.be/download/01HDZW0WCGCAT9TQJDP1AB78TT/01HDZW2NM4NVWX20CPRDFHY9G0">Love
+et al., Physical Review Applied 20, 044057 (2023), Eqs. 2–4 and Fig.
+1</a> use a linear history model for each sensor. The manuscript
+retained the complement of squared correlation but exchanged predictors
+and targets.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Regressors</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Forward linear predictability</td>
+<td>Current and earlier inputs</td>
+<td>One sensor now</td>
+</tr>
+<tr class="even">
+<td>Linear memory at lag k</td>
+<td>All current sensors</td>
+<td>One earlier input</td>
+</tr>
+<tr class="odd">
+<td>Nonlinear temporal capacity</td>
+<td>All current sensors</td>
+<td>A specified nonlinear history function</td>
+</tr>
+</tbody>
+</table>
+<p>For the first row fit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>H</mi><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>c</mi><mi>i</mi></msub><mo>+</mo><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mi>K</mi></msubsup><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>u</mi><mrow><mi>t</mi><mo>−</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\hat H_{t,i}=c_i+\sum_{j=0}^K a_{ij}u_{t-j}</annotation></semantics></math>.
+Report
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mo>corr</mo><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>i</mi></msub><mo>,</mo><msub><mover><mi>H</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1-\operatorname{corr}^2(H_i,\hat H_i)</annotation></semantics></math>
+on independent data, leaving constant cases undefined. A short history,
+drift, unmodelled inputs and noise inflate this residual. Sweep K to a
+plateau and estimate repeatability before interpreting it. A linear leak
+with coefficient 0.7 still has omitted history beyond eight symbols.
+This is why the synthetic check uses 32.</p>
+<h2 id="SysID-3--counterexamples-that-should-travel-with-the-toolkit">3
+· Counterexamples that should travel with the toolkit</h2>
+<ol type="1">
+<li><strong>Spectral radius.</strong> A two-by-two matrix with all
+entries 0.9 has eigenvalues 1.8 and 0. Bounding individual entries
+fails. For a standard update with a 1-Lipschitz activation, induced
+spectral norm below one is sufficient for contraction. A large norm
+alone is inconclusive. An upper triangular matrix with diagonal zero and
+upper entry 2 has norm 2 and square zero. In a feedforward two-stage
+update it forgets initial conditions within two steps.</li>
+<li><strong>Invisible separation.</strong> Two responses (1,0) and
+(−1,0) have equal norms but vector distance 2. A common scalar magnitude
+erases the change. For a scalar wire the same reduction gives absolute
+value and creates harmonics. Preserve signs through readout and take a
+norm only after subtraction for distance.</li>
+<li><strong>Spurious nonlinearity.</strong> For independent centered
+inputs and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mn>0.7</mn><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mn>0.3</mn><msub><mi>u</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_t=0.7x_{t-1}+0.3u_t</annotation></semantics></math>,
+the population squared correlation at lag k is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mn>0.7</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><msup><mn>0.7</mn><mrow><mn>2</mn><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">(1-0.7^2)0.7^{2k}</annotation></semantics></math>.
+At lag ten its complement exceeds 0.999 despite exact linearity.
+Squaring the state creates cross-products through the cross terms of the
+square. The <a href="#Results">reproducible run</a> separates these
+cases.</li>
+<li><strong>Redundancy.</strong> A sensor and its negative provide one
+linear direction. The upstream Python code already uses absolute cosine
+similarity. My initial criticism of the implementation on this point was
+wrong. Even perfect pairwise diversity cannot prove statistical
+independence. Two sensors and their sum live in a plane. Center
+channels, remove constants, standardize if units warrant it, then report
+the correlation participation ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow><mspace width="0.167em"></mspace><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>C</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(\mathrm{tr}\,C)^2/\mathrm{tr}(C^2)</annotation></semantics></math>.
+Tiny independent noise can inflate this measure. Check repeated trials
+and retain raw amplitudes.</li>
+<li><strong>Metric ambiguity.</strong> Predictions twice the target have
+squared correlation one and predictive R² zero for centered targets. Use
+explicit names. Predictive R² equals one minus test squared error
+divided by test centered sum of squares. Keep negative values. A score
+below zero loses to the test mean.</li>
+</ol>
+<h2 id="SysID-4--an-identification-procedure">4 · An identification
+procedure</h2>
+<p><strong>Define the experiment.</strong> Specify source impedance,
+grounding, bandwidth, sampling phase, admissible input range from device
+information, and stop conditions. A distortion sweep cannot establish
+electrical safety. Record zero input, a direct loopback and a known
+linear network. Use signed samples and preserve channel units. Check
+harmonics against the source and acquisition chain, including clipping
+and aliasing. A Lissajous ellipse can arise from linear phase lag.</p>
+<p><strong>Separate reproducibility from memory.</strong> First repeat
+the same prefix and suffix to measure sensor variation. Then vary the
+prefix and keep the suffix identical. Compare distributions of vector
+distances against repeated identical histories. Report a time to rejoin
+the repeat envelope at the chosen tolerance. Use driven and quiet
+suffixes. Echo-state uniqueness concerns the state selected by input
+history. Fading memory concerns continuity with diminishing sensitivity
+to distant differences. Tests at finitely many histories are probes of
+those properties.</p>
+<p><strong>Measure useful separation.</strong> Delay one pulse and align
+comparisons after both pulses have ended. Compare the response with a
+sham pair of identical trials. Repeat across locations, amplitudes and
+delays. Report peak excess distance and its decay. Persistent separation
+forever after a single old change would conflict with forgetting. Early
+separation alone can be direct feedthrough.</p>
+<p><strong>Train without leakage.</strong> Draw bounded independent
+uniform symbols on [−1,1] for polynomial probes. Use separate records,
+with washout and valid lag histories in each. Fit centering, scale,
+sensor selection and model choices without the final record. If tuning,
+use a third validation record or nested blocked splits. Include the raw
+input, a tapped linear filter, a static nonlinearity and a known
+nonlinear dynamic control where appropriate. Compare against the best
+control with matching allowed information.</p>
+<p><strong>Score transformations.</strong> <a
+href="https://www.nature.com/articles/srep00514">Dambre et al.
+(2012)</a> use orthogonal functions of input history. Independence and
+the input law matter. Products of normalized Legendre terms are
+orthonormal for independent uniform inputs. Correlated natural inputs
+need a different basis or empirical orthogonalization fitted on training
+data. The two quadratic targets here are selected probes. The
+implementation does not estimate the full infinite sum or interpret
+missing linear recall as nonlinear memory. In particular a finite ridge
+fit, test error, noise and truncated lag set need not meet the ideal
+capacity equality. Do not sum a large collection of zero-clipped
+estimates without a null correction.</p>
+<p><strong>Decide and disclose.</strong> Report performance at a stated
+resolution and task horizon with noise, power and timing if measured.
+Repeat across independent drives, devices and days. Reserve final blind
+records after geometry selection. A good score licenses a claim about a
+particular system with its transducers. To attribute it to a physical
+mechanism, intervene on that mechanism and use matched controls.</p>
+<h2 id="SysID-5--notebook-and-code-review">5 · Notebook and code
+review</h2>
+<p>Static inspection of the public <a
+href="https://github.com/vs65497/PRC_SysID_Toolkit">upstream project</a>
+covers the four numbered analysis notebooks and the readout,
+orthogonality and Ag₂S modules. I did not execute the original notebook
+suite. The following identifiers let a reader find the relevant
+cells.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Location</th>
+<th>Finding and disposition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01 and 02, scalar fingerprints</td>
+<td>Retain magnitude plots as labeled diagnostics. Plot signed channels
+alongside them. Never infer intrinsic harmonic generation from rectified
+traces.</td>
+</tr>
+<tr class="even">
+<td>02, separation variable d</td>
+<td>Absolute difference of two norms disagrees with the vector formula
+in §2.4. Use compare on a matched suffix.</td>
+</tr>
+<tr class="odd">
+<td>03, d_cle and regime</td>
+<td>Same projection issue, log of epsilon-padded distances over a full
+trace and fixed numerical cutoffs. Use observed decay above a measured
+floor, report units and remove regime labels.</td>
+</tr>
+<tr class="even">
+<td>03, U_pred and Z_targets</td>
+<td>Training and scoring reuse H0. Early zero-padded targets lack
+history. Use separate valid windows and report signed test scores.</td>
+</tr>
+<tr class="odd">
+<td>03, NL_k</td>
+<td>Reverse the identification direction as above. Report one forward
+residual per channel.</td>
+</tr>
+<tr class="even">
+<td>analysis/readout.py</td>
+<td>The Python score uses residual sums of squares, while §3.4 writes
+squared correlation. Preserve both with distinct names.</td>
+</tr>
+<tr class="odd">
+<td>analysis/orthogonality.py</td>
+<td>Absolute cosine already handles polarity. Centering and joint
+dimension address offsets and multivariate redundancy.</td>
+</tr>
+<tr class="even">
+<td>04, benchmark workflow</td>
+<td>Preserve the separate task stage. Require a matched baseline and
+reserve final test inputs after parameter selection. No claim that all
+original benchmarks were ported.</td>
+</tr>
+<tr class="odd">
+<td>dut/ag2s_nwn.py</td>
+<td>A single clipped nonnegative mirrored length and the dV_junc
+branches cannot represent two independent fronts. The constant
+above-threshold branch sets deterministic dl to zero. Exclude this model
+as ground truth.</td>
+</tr>
+</tbody>
+</table>
+<p>The last issue merits its own materials study. Define oriented
+voltage and two bounded interface positions with a shared remaining gap.
+Test sustained positive and negative bias, reversal, subthreshold
+retention and saturation. Whether growth is symmetric or
+electrode-specific requires electrochemical evidence. No kinetic
+coefficients or fixes to the original Ag₂S repository are asserted
+here.</p>
+<h2 id="SysID-6--the-decision-the-experiment-can-support">6 · The
+decision the experiment can support</h2>
+<p>A successful identification report describes which functions can be
+reconstructed from which terminals over which timescales. That is
+already a valuable design tool. If wider instrumentation succeeds on
+precisely the trajectories that sparse probes fail to decode, the next
+controlled variable is observability. If both fail, test timing,
+excitation and physical models before rejecting the substrate. The <a
+href="#Protocol">experiment protocol</a> separates implemented
+measurements from proposed work.</p>
+<hr><a href="simulator.html">Open the simulator ↗</a> · <a href="index.html">Back to the project</a></article>
+<article class="reading" data-book="Literature" hidden><a class="op-pill" href="Literature.md">Markdown source ↗</a>
+<h1
+id="Literature-can-viscous-electron-transport-support-reservoir-computation">Can
+viscous electron transport support reservoir computation?</h1>
+<h3
+id="Literature-a-focused-literature-review-and-experimental-argument--december-2026">A
+focused literature review and experimental argument · December 2026</h3>
+<p>A signal enters a conductor. A later measurement contains three
+things we might exploit separately. Momentum left by the previous signal
+gives memory. Nonlinear interactions between successive motions can mix
+inputs. Spatial sampling determines whether a linear decoder can see
+that mixture. The strongest evidence for each ingredient comes from
+different experiments. Combining them in one working electronic device
+remains a hypothesis.</p>
+<p>This is a targeted narrative review of primary experiments, models
+and related demonstrations. Searches covered electron hydrodynamics,
+graphene vortices and preturbulence, fluid and wave reservoirs, nanowire
+and other electronic reservoirs, and combinations of electron flow and
+reservoir computing. It is neither a systematic review nor a novelty or
+patent search. No direct experimental proof of the specific proposed
+architecture was identified in this selection.</p>
+<h2
+id="Literature-1--a-spatial-pattern-is-insufficient-evidence-of-computation">1
+· A spatial pattern is insufficient evidence of computation</h2>
+<p><a href="https://www.nature.com/articles/s41586-020-2507-2">Ku et
+al., Nature (2020)</a> imaged viscous flow in graphene using magnetic
+sensing. The spatial current profile makes an unusually good calibration
+target because a two-terminal resistance alone discards spatial
+structure. <a
+href="https://pubmed.ncbi.nlm.nih.gov/38662845/">Observation of current
+whirlpools in graphene at room temperature (2024)</a> reports stationary
+circulation and its disappearance on changing device size. Both support
+asking how shape changes the accessible signals. Neither experiment by
+itself establishes temporal multiplication.</p>
+<p><a href="https://www.nature.com/articles/s41467-019-08916-5">Stokes
+flow analogous to viscous electron current in graphene (2019)</a>
+illustrates why the distinction matters. A viscous boundary-value
+problem can support recirculation while remaining linear in its drive.
+For fixed geometry, let a linear discretized system obey</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>A</mi><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><mi>B</mi><msub><mi>u</mi><mi>t</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>H</mi><mi>t</mi></msub><mo>=</mo><mi>C</mi><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><mi>D</mi><msub><mi>u</mi><mi>t</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+x_{t+1}=Ax_t+Bu_t,\quad H_t=Cx_t+Du_t.
+</annotation></semantics></math></p>
+<p>After transients, a stable version exposes linear combinations of
+input history. For independent, centered uniform symbols, each past
+symbol has zero covariance with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><msub><mi>u</mi><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">u_{t-1}u_{t-2}</annotation></semantics></math>.
+This holds even for either participating symbol because the other has
+zero mean. No instantaneous linear combination of those measurements
+predicts the product in population. A beautiful vortex can therefore
+fail a simple two-symbol calculation.</p>
+<p><a
+href="https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.121.236602">Prospects
+for the Detection of Electronic Preturbulence in Graphene (2018)</a>
+numerically investigates geometries and includes electrostatic
+interactions and dissipative scattering. This motivates examining
+nonlinear regimes while warning against treating an arbitrary lattice
+force as experimentally available. It is a numerical proposal. The
+recent three-dimensional forced Navier–Stokes singularity result is
+unnecessary for this two-dimensional experiment. A projected
+two-dimensional equation with drag cannot inherit that construction by
+replacing velocity with current.</p>
+<h2 id="Literature-2--what-a-fluid-reservoir-has-already-demonstrated">2
+· What a fluid reservoir has already demonstrated</h2>
+<p><a href="https://doi.org/10.1088/1367-2630/ac024d">Twin vortex
+computer in fluid flow (2021)</a> is a particularly close computational
+precedent. Its simulations place useful performance near a twin-vortex
+regime before periodic vortex shedding. A workflow that searches only
+turbulent conditions could miss such a regime. The wake of a driven
+fluid around an obstacle and a momentum-relaxing electron gas have
+different boundaries and timescales. Transfer the matched-regime
+experiment rather than the numerical optimum.</p>
+<p><a href="https://arxiv.org/abs/2402.03319">Solitary wave reservoir
+experiments</a> combine a liquid film with a nonlinear input
+transformation. That design demonstrates a system-level route to
+computation. To attribute capability specifically to the fluid, compare
+against the encoder alone and against a linear propagation stage with
+identical preprocessing. This motivates the rectified linear control in
+VORTEX.</p>
+<p><a
+href="https://www.nature.com/articles/s41467-026-77661-3">Autonomous
+robotic operation controlled by wave-based neuromorphic hardware
+(2026)</a> uses an experimentally visible water-wave platform to connect
+physical dynamics to accessible output. The methodological link to
+black-box identification is especially relevant. A scientist may image
+the medium to audit the experiment while the decoder receives only
+sparse signals. A future robotic test should include acquisition and
+decoding latency in the control loop.</p>
+<h2 id="Literature-3--lessons-from-electronic-substrates">3 · Lessons
+from electronic substrates</h2>
+<p><a href="https://www.nature.com/articles/s41563-021-01099-9">In
+materia reservoir computing with a fully memristive architecture based
+on self-organizing nanowire networks (2021)</a> provides a physical
+precedent for electrical networks whose internal connectivity is
+inconvenient to specify. A switching junction and a viscous carrier
+fluid have different state variables. A junction can retain a structural
+change. A flow can lose momentum while the geometry remains fixed. Apply
+the same task and sampling protocol while independently identifying the
+timescale of each device.</p>
+<p><a href="https://www.nature.com/articles/s41928-024-01133-z">Physical
+reservoir computing with emerging electronics (2024)</a> gives broader
+device context. Compare complete systems including pulse generation,
+bias, sensing, cooling if needed, digitization and readout. Neither high
+carrier speed nor passive geometry alone establishes energy efficiency.
+In particular a fast reservoir can be expensive to observe and useless
+at a robot's native sampling rate without temporal encoding.</p>
+<p><a href="https://doi.org/10.1103/PhysRevApplied.20.044057">Love et
+al. (2023)</a> motivate spatial analysis of individual readouts. Mapping
+which channels depart from a linear history model and which carry
+recoverable memory offers two complementary maps. A location with a
+large residual may simply be a noisy location. Require repeatable
+improvement in held-out tasks before selecting it.</p>
+<h2 id="Literature-4--from-transport-to-a-falsifiable-experiment">4 ·
+From transport to a falsifiable experiment</h2>
+<p>For a single-carrier, approximately incompressible fluid, take a
+simplified balance</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∂</mi><mi>t</mi></msub><mi>v</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>⋅</mo><mi>∇</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>v</mi><mo>=</mo><mi>−</mi><mi>∇</mi><mi>p</mi><mi>/</mi><msub><mi>ρ</mi><mi>m</mi></msub><mo>+</mo><mi>ν</mi><msup><mi>∇</mi><mn>2</mn></msup><mi>v</mi><mo>−</mo><mi>v</mi><mi>/</mi><msub><mi>τ</mi><mi>m</mi></msub><mo>+</mo><mi>f</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>∇</mi><mo>⋅</mo><mi>v</mi><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\partial_t v + (v\cdot\nabla)v = -\nabla p/\rho_m + \nu\nabla^2v - v/\tau_m + f,\quad \nabla\cdot v=0.
+</annotation></semantics></math></p>
+<p>At constant density and charge per carrier, current is proportional
+to velocity. Near charge neutrality in graphene, current and momentum
+need not be proportional. Multiple carrier species, intrinsic
+conductivity and energy flow can matter. A graphene prediction needs the
+relevant constitutive law. The present simulator uses a weakly
+compressible lattice approximation and a uniform body force, without
+solving the electrostatics of source and drain contacts.</p>
+<p>Three competing times are the viscous diffusion time
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mi>ν</mi></mrow><annotation encoding="application/x-tex">L^2/\nu</annotation></semantics></math>,
+momentum lifetime
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>m</mi></msub><annotation encoding="application/x-tex">\tau_m</annotation></semantics></math>
+and symbol period T. In a straight linear no-slip channel of width W the
+slowest transverse mode decays at approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>τ</mi><mi>m</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>+</mo><mi>ν</mi><msup><mi>π</mi><mn>2</mn></msup><mi>/</mi><msup><mi>W</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\tau_m^{-1}+\nu\pi^2/W^2</annotation></semantics></math>.
+Drive much slower and a symbol may erase its predecessor. Drive much
+faster and the fluid can average many symbols together. Sweep T across
+the observed decay range before optimizing geometry. Track
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi>L</mi><mi>/</mi><mi>ν</mi></mrow><annotation encoding="application/x-tex">UL/\nu</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>/</mi><msqrt><mrow><mi>ν</mi><msub><mi>τ</mi><mi>m</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">L/\sqrt{\nu\tau_m}</annotation></semantics></math>
+independently. Establish a regime of momentum-conserving collisions
+short compared with geometry and drive times before assigning material
+units.</p>
+<h3 id="Literature-a-mechanism-test">A mechanism test</h3>
+<p>For two isolated symbols a and b measure the signed response H at the
+same later phase for four sign combinations. Form</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>4</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>−</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>a</mi><mo>,</mo><mi>−</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M=\tfrac14[H(a,b)-H(a,-b)-H(-a,b)+H(-a,-b)].
+</annotation></semantics></math></p>
+<p>All additive single-symbol contributions cancel, even if each
+individual contribution is nonlinear. A bilinear term proportional to ab
+survives. Higher terms odd in both variables can also survive. Repeat
+with several amplitudes, reverse symbol order and insert variable gaps.
+A leading bilinear response should scale with ab at weak drive and decay
+when the pulses no longer interact. Use repeated baselines and a linear
+synthetic chain to quantify instrument mixing. This proposed protocol
+complements a trained readout and can be performed without observing
+internal states.</p>
+<h3 id="Literature-what-would-move-the-proposal-toward-hardware">What
+would move the proposal toward hardware?</h3>
+<ol type="1">
+<li>Reproduce the steady profile and relaxation spectrum under mesh
+refinement. Compare with a separate solver. Check sensitivity to
+compressibility, forcing rule, slip and boundary placement.</li>
+<li>Replace periodic forcing with finite contacts and a calibrated
+electrochemical model. Derive voltages for high-impedance probes or
+currents for specified loads. Account for back-action. Match a measured
+geometry and transport data.</li>
+<li>Keep channel count fixed. Select locations on validation drives
+only. Test new drives and new geometry perturbations. Compare against a
+tapped linear filter, a static nonlinear sensor with matched filtering
+and an instrumentation-only control.</li>
+<li>Repeat with bandwidth limits, source distortion, temperature
+dependence and noise measured on an actual acquisition chain. Check
+whether Joule heating explains the effect. Price the readout and clock
+before committing to a wafer.</li>
+</ol>
+<h2 id="Literature-5--initial-evidence-and-its-limits">5 · Initial
+evidence and its limits</h2>
+<p><a href="#Results">Five paired trials</a> show a small difference
+in delayed-product reconstruction with eight horizontal probes and a
+larger one when 24 additional local measurements are admitted. The mixed
+quadratic mean is about 0.225, compared with −0.021 for the
+corresponding linear control. With an illustrative uniform noise
+perturbation it falls to 0.187. Eight transverse samples alone average
+approximately zero. These observations are consistent with distributed
+nonlinear mixing in the discrete model. Sampling count, placement,
+vector component and conditioning co-vary. A mixing signal can also come
+from a numerical boundary or the forcing discretization. No trial
+measures real electrode performance.</p>
+<p>The next decisive experiment is to find out how much of the expanded
+signal can be retained by eight realizable contacts selected without
+looking at final test data. A failure would still be informative. It
+would distinguish an inaccessible internal computation from a useful
+terminal device.</p>
+<hr><a href="simulator.html">Open the simulator ↗</a> · <a href="index.html">Back to the project</a></article>
+<article class="reading" data-book="Placement" hidden><a class="op-pill" href="Placement.md">Markdown source ↗</a>
+<h1 id="Placement-eight-probes-and-a-two-pulse-computation">Eight probes
+and a two-pulse computation</h1>
+<h2 id="Placement-what-the-switch-does">What the switch does</h2>
+<p>The linear control keeps geometry, viscosity, drag, pulse timing and
+sensing fixed. If pulse A alone gives a signed response a, and B alone
+gives b, both together give a+b when starting at rest. Flow can spread,
+circulate and decay. A linear readout can use that memory to recall a
+previous signal.</p>
+<p>The quadratic model also retains products of momentum components in
+the lattice equilibrium and force update. Squaring a combined signal
+gives a² + 2ab + b². The cross term illustrates how one signal can
+change the response to another. Nobody explicitly multiplies previous
+inputs for the readout. The product of the two preceding symbols is used
+only as a training and evaluation target. Quadratic describes terms in a
+single update. Repeated updates can generate far richer behavior. Both
+are simulations. Control here means the baseline in a controlled
+experiment.</p>
+<h2 id="Placement-frozen-layout-test">Frozen-layout test</h2>
+<p>We optimized eight single-component measurements for delayed-product
+prediction. Each signed sample is the local x momentum in a simulated
+cell. An electrode would instead be a finite electrical contact with a
+transfer function and possible back-action.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Geometry and sensors</th>
+<th style="text-align: right;">Clean R²</th>
+<th style="text-align: right;">Noisy R²</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Original chamber, original eight</td>
+<td style="text-align: right;">0.0003</td>
+<td style="text-align: right;">0.0003</td>
+</tr>
+<tr class="even">
+<td>Original chamber, original 32</td>
+<td style="text-align: right;">0.2219</td>
+<td style="text-align: right;">0.1800</td>
+</tr>
+<tr class="odd">
+<td>Original chamber, optimized eight</td>
+<td style="text-align: right;">0.2867</td>
+<td style="text-align: right;">0.2217</td>
+</tr>
+<tr class="even">
+<td>Obstacle removed, original 32</td>
+<td style="text-align: right;">0.1259</td>
+<td style="text-align: right;">0.0757</td>
+</tr>
+<tr class="odd">
+<td>Obstacle removed, reoptimized eight</td>
+<td style="text-align: right;">0.4080</td>
+<td style="text-align: right;">0.3134</td>
+</tr>
+<tr class="even">
+<td>Obstacle removed, noise-aware eight</td>
+<td style="text-align: right;">0.3830</td>
+<td style="text-align: right;">0.3299</td>
+</tr>
+</tbody>
+</table>
+<p>Means of five paired test records from <a
+href="holdout.csv">holdout.csv</a>. Each optimized clean layout improved
+on the 32-channel reference in its own chamber for all five seeds. The
+corresponding linear controls for the two clean optimized eights
+averaged −0.0140 and −0.0072. Negative held-out R² means a loss to the
+test-mean predictor. No diagnostic channels are given to the selected
+eight. The search itself had access to a large bank of candidate
+measurements.</p>
+<p>The comparison is against a fixed reference. A similarly optimized
+set of 32 might outperform either layout. The original chamber's mixed
+sensors retained better one-step recall, around 0.997 versus 0.968 for
+the optimized eight. This is task specialization. Notice that removing
+the obstacle degraded the original 32-channel score even as the newly
+optimized eight improved. Geometry and sensing should be evaluated
+together. The experiment does not isolate a causal benefit from removing
+an obstacle at fixed probe positions.</p>
+<h2 id="Placement-reproduce">Reproduce</h2>
+<p>Run from the repository root with Python 3.11+, NumPy 2 and Node
+20+.</p>
+<pre class="sh"><code>python search.py
+node holdout.js
+node drive.js</code></pre>
+<p>The saved <a href="designs.json">designs</a> allow skipping search.
+Run the two Node scripts against those frozen coordinates to reproduce
+the tables. Each cell index is 64y+x measured from the upper left. The
+browser presets use the stored locations with the original demo seeds 12
+and 1012. <strong>Load and test</strong> restores default physics,
+switches to eight channels, preserves the noise toggle and runs the
+selected layout. The noise-aware preset specifies how locations were
+chosen. Tick the noise checkbox separately to perturb the
+observations.</p>
+<ol type="1">
+<li><a href="sample.js">sample.js</a> records every upper-half fluid
+cell to avoid mirror duplicates. The reference includes the original
+eight plus 24 fixed samples. After 80 washout symbols, each record has
+1,024 observations. The first eight are excluded from scoring to align
+histories.</li>
+<li><a href="search.py">search.py</a> uses seed 303 for readout fitting
+and 404 for layout validation. It caches train and validation second
+moments for fast scoring with the same standardized ridge objective as
+the toolkit. A greedy search from an empty set and nine single-cell
+starts adds probes then swaps individual locations for up to six passes.
+Sites must be at least three cells apart. This is a heuristic, with no
+global optimality claim.</li>
+<li>Six (cavity depth, obstacle radius) pairs were tried. The best
+validation pair was (9,0). A separate search on this geometry uses
+independent uniform additive sensor noise bounded by 0.0001 lattice
+units in fitting and validation. The imposed noise level is
+illustrative.</li>
+<li><a href="holdout.js">holdout.js</a> refits the actual SysID readout
+independently for each frozen layout using seeds 5001–5005. Evaluation
+seeds are 6001–6005. Noise seeds are 7001–7005 and 8001–8005. Evaluation
+is paired across models. Five records quantify input sensitivity on one
+discretization. They provide no independent evidence of material
+behavior.</li>
+<li><a href="drive.js">drive.js</a> uses an additional three record
+pairs with seeds 15001–15003 and 16001–16003. It fixes the
+clean-selected open layout and sensor-noise amplitude while varying the
+force coefficient. Full records are in <a
+href="drive.csv">drive.csv</a>.</li>
+</ol>
+<h2 id="Placement-why-the-hardware-question-remains-open">Why the
+hardware question remains open</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Drive relative to default</th>
+<th style="text-align: right;">Mean peak lattice speed</th>
+<th style="text-align: right;">Clean R²</th>
+<th style="text-align: right;">Noisy R²</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">0.07381</td>
+<td style="text-align: right;">0.3924</td>
+<td style="text-align: right;">0.2912</td>
+</tr>
+<tr class="even">
+<td>0.5</td>
+<td style="text-align: right;">0.03694</td>
+<td style="text-align: right;">0.3756</td>
+<td style="text-align: right;">0.0636</td>
+</tr>
+<tr class="odd">
+<td>0.1</td>
+<td style="text-align: right;">0.00739</td>
+<td style="text-align: right;">0.2959</td>
+<td style="text-align: right;">−0.0232</td>
+</tr>
+<tr class="even">
+<td>0.025</td>
+<td style="text-align: right;">0.00185</td>
+<td style="text-align: right;">0.0878</td>
+<td style="text-align: right;">−0.0208</td>
+</tr>
+</tbody>
+</table>
+<p>The clean score hides the cost of extracting weak products. In the
+weak-drive limit, a leading quadratic response falls fourfold when drive
+halves. Noise and conditioning can dominate even when a noiseless
+decoder still works. These rows use fresh seeds, so the first row
+differs from the five-pair study.</p>
+<h3 id="Placement-a-dimensional-consistency-check">A dimensional
+consistency check</h3>
+<p><a
+href="https://ethz.ch/content/dam/ethz/special-interest/phys/solid-state-physics/spin-dam/documents/publications/Publications2024/2024_palm_science.pdf">Palm
+et al., Science (2024)</a> report room-temperature graphene current
+imaging. They discuss order-of-magnitude electron–electron and
+momentum-relaxing paths of 0.2 and 1 µm and use a 0.28 µm vorticity
+diffusion length in a comparison. These are approximate scales, not a
+jointly fitted parameter set for our geometry.</p>
+<p>Try matching only that diffusion length. The model gives
+sqrt(0.09/0.008) ≈ 3.35 cells, suggesting 84 nm per cell and a roughly 1
+µm channel. With a <a
+href="https://iopscience.iop.org/article/10.1088/1361-648X/ad46bc">representative
+Fermi velocity</a> of 10⁶ m/s, the two collision times would be about
+0.2 ps and 1 ps. Matching momentum loss of 0.008 per tick to 1 ps gives
+about 8 fs per tick, or 80 fs per symbol. This is shorter than the
+estimated local equilibration time. A peak lattice speed of 0.074 would
+then correspond to about 770,000 m/s, a large fraction of the Fermi
+velocity. The near-wall probes also sample very fine spatial structure.
+These estimates expose a conflict with treating this run as a locally
+equilibrated, low-drift electron fluid.</p>
+<p>Before fabrication, re-discretize for a drive slow relative to local
+equilibration, low drift and measured scattering lengths. Benchmark a
+finite-contact electrochemical model against an actual channel. Test the
+signed response against contact loading, heating, detector bandwidth and
+measured noise. If a compatible regime cannot preserve the product term,
+stop the hardware path or investigate a different substrate. No
+electrical layout or fabrication release is justified by these runs.</p>
+<hr><a href="simulator.html">Open the simulator ↗</a> · <a href="index.html">Back to the project</a></article>
+<article class="reading" data-book="Protocol" hidden><a class="op-pill" href="Protocol.md">Markdown source ↗</a>
+<h1 id="Protocol-vortex-01--experimental-protocol">VORTEX 0.1 ·
+Experimental protocol</h1>
+<h2 id="Protocol-first-run">First run</h2>
+<p>Download the repository ZIP, extract it and open simulator.html with
+fluid.js, sysid.js and lab.js alongside it. Alternatively run
+<code>python -m http.server 8000 --bind 127.0.0.1</code> in the
+extracted directory and visit <a
+href="http://127.0.0.1:8000/simulator.html">http://127.0.0.1:8000/simulator.html</a>.
+No external assets, packages or network services are required.</p>
+<ol type="1">
+<li>Allow the first matched test to finish. For seed 12 the default
+score is approximately −0.0043. Export saves the two raw records,
+scores, settings and the linear comparison.</li>
+<li>Clear <strong>Restrict analysis to probes</strong>. Run again. The
+score should be about 0.2223. These are identical dynamics sampled at
+additional sites. This mode still does not expose all microscopic
+degrees of freedom.</li>
+<li>Restore the restriction. Move the gold circles and change the cavity
+or obstacle. Run matched test after each change. Geometry edits snap
+probes to the nearest fluid cell. Coincident probes can reduce effective
+dimension. Reset restores the original positions.</li>
+<li>Choose the linear control to see the same model in both score
+columns. In quadratic mode the second column is an independently reset
+linear model. The preview and the test use separate chamber instances.
+Pause stops preview only. Inject adds three positive drive symbols to
+the preview. The two traces are independently normalized. Map color uses
+a per-frame scale.</li>
+<li>Interactive comparisons always reuse seeds 12 and 1012 for
+reproducibility. Treat those records as development data once inspected.
+Use fresh, preregistered seeds for an independent claim.</li>
+</ol>
+<h2 id="Protocol-identification-toolkit">Identification toolkit</h2>
+<p>Run <code>node sysid.js vortex.json</code> on an export or your own
+JSON. The minimal schema is an object with train and test arrays and
+optional integer K (default 8). Each row is [u, h1, h2, …] with a single
+scalar input followed by simultaneous signed sensor values in a fixed
+order. Use finite numbers, the same channel count and at least K + 10
+rows per record. In practice collect many more samples than fitted
+parameters. Supply already synchronized and washed-out runs. Do not
+concatenate trials across resets. For polynomial interpretation use
+independently drawn uniform drives on [−1,1].</p>
+<p>The same dependency-free code runs in a browser worker and Node. In
+the UI the worker receives only train and test arrays via structured
+cloning. Its source contains the analysis functions and no simulation
+module. The visualization always has access to the grid. The switch
+changes the observation map passed to the worker. It is an experimental
+separation of information, not a security boundary.</p>
+<pre class="js"><code>const S = require(&#39;./sysid&#39;)
+const data = require(&#39;./vortex.json&#39;)
+const result = S.analyze(data.train, data.test, 8)
+console.log(result.product, result.lags)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Function or field</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>analyze(train,test,K)</td>
+<td>Drops K rows independently in each split. Standardizes with training
+statistics. Fits ridge with an unpenalized intercept and penalty 1e−6 on
+the normalized covariance matrix.</td>
+</tr>
+<tr class="even">
+<td>lags, delayCorrelation2</td>
+<td>Predictive R² and squared correlation for each previous input, 1
+through K. Undefined values are null.</td>
+</tr>
+<tr class="odd">
+<td>product, legendre2</td>
+<td>Predictive R² for the product of lag 1 and 2 and the second Legendre
+polynomial at lag 1. Two IPC-inspired probes, not total IPC.</td>
+</tr>
+<tr class="even">
+<td>forwardResidual</td>
+<td>One minus squared correlation for each sensor predicted from input
+lags 0 through K. The dashboard averages defined channels.</td>
+</tr>
+<tr class="odd">
+<td>dimension(H)</td>
+<td>Correlation participation ratio of nonconstant channels, no input
+column. Independent noise can inflate it.</td>
+</tr>
+<tr class="even">
+<td>compare(a,b,dt,floor)</td>
+<td>For matched suffix records with identical input, returns Euclidean
+distances, channel correlations, log-distance slope and fit quality up
+to first floor crossing. Slice to an appropriate interval first. Use
+physical sample interval dt and repeat-derived floor. No internal
+Lyapunov inference.</td>
+</tr>
+<tr class="odd">
+<td>fit(X,Y,test,penalty)</td>
+<td>Matrix ridge predictions for additional targets. Inputs are
+row-major matrices. score and corr take vectors. Prevalidate dimensions
+and sample alignment.</td>
+</tr>
+</tbody>
+</table>
+<p>The CLI covers the numerical core. It does not port notebook
+plotting, instrument safety checks, the nanowire simulator, exhaustive
+IPC or the entire benchmark library. Floating-point conditioning matters
+for redundant sensors. For publication, cross-check against an SVD fit
+and sweep the penalty on separate validation trials.</p>
+<h2 id="Protocol-solver-audit">Solver audit</h2>
+<p>The 64 × 32 lattice uses nine velocities with standard D2Q9 weights
+4/9, 1/9 and 1/36. Store deviations from equilibrium at unit reference
+density. Sum populations for density perturbation p and their first
+moments for momentum j. For direction c define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>c</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn><mi>c</mi><mo>⋅</mo><mi>j</mi><mo>+</mo><mi>q</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>4.5</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>⋅</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>−</mo><mn>1.5</mn><msup><mrow><mo stretchy="true" form="prefix">|</mo><mi>j</mi><mo stretchy="true" form="postfix">|</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+B_c(j)=3c\cdot j+q[4.5(c\cdot j)^2-1.5|j|^2].
+</annotation></semantics></math></p>
+<p>Set q to zero or one. With relaxation rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>+</mo><mn>3</mn><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\omega=1/(0.5+3\nu)</annotation></semantics></math>,
+form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>γ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>j</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mi>u</mi><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">J=(1-\gamma)j+(Fu,0)</annotation></semantics></math>.
+The post-collision population is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><msub><mi>′</mi><mi>c</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ω</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>f</mi><mi>c</mi></msub><mo>+</mo><msub><mi>w</mi><mi>c</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>ω</mi><mi>p</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ω</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>B</mi><mi>c</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>B</mi><mi>c</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>J</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f&#39;_c=(1-\omega)f_c+w_c[\omega p+(\omega-1)B_c(j)+B_c(J)].
+</annotation></semantics></math></p>
+<p>This combines BGK relaxation and an equilibrium difference for the
+applied momentum increment. Changing q affects the quadratic terms in
+both relaxation and forcing. It does not isolate convective physics from
+forcing error. Stream along each link with periodic x and halfway
+bounce-back at walls. Probes read the first moment immediately before
+the final collision of each symbol, consistently for both models. The
+speed guard halts at 0.15 lattice units per tick. It is a numerical
+warning and cannot validate a physical regime. Lower the force if
+reached. The model has no Lorentz force, electrostatic feedback, heat
+equation, carrier-specific scattering law or voltage contacts.</p>
+<p>Run <code>node validate.js</code> to regenerate <a
+href="#Results">Results.md</a>. It checks mass, a steady analytical
+profile, control tasks and measurement ablations. The default channel
+has width 12, cavity depth 9, radius 3, viscosity 0.09, momentum loss
+0.008 per tick, drive coefficient 0.0015 and ten ticks per symbol. The
+pseudorandom stream is a deterministic 32-bit linear congruential
+generator for repeatable comparisons. The study uses one mesh and one
+parameter set. Repeating seeds estimates input dependence, not
+systematic error.</p>
+<hr><a href="simulator.html">Open the simulator ↗</a> · <a href="index.html">Back to the project</a></article>
+<article class="reading" data-book="Results" hidden><a class="op-pill" href="Results.md">Markdown source ↗</a>
+<h1 id="Results-reproducible-controls">Reproducible controls</h1>
+<p>Generated by <code>node validate.js</code>. Signed held-out R² except
+where marked. Each synthetic sequence has 12,000 retained samples
+following 100 discarded symbols. Seeds 11 and 71.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Output</th>
+<th style="text-align: right;">Lag 1</th>
+<th style="text-align: right;">Lag 10</th>
+<th style="text-align: right;">1 − lag 10 corr²</th>
+<th style="text-align: right;">Product</th>
+<th style="text-align: right;">Forward residual, 32 lags</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Wire</td>
+<td style="text-align: right;">-0.00018</td>
+<td style="text-align: right;">-0.00016</td>
+<td style="text-align: right;">0.99993</td>
+<td style="text-align: right;">-0.00031</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="even">
+<td>Static square</td>
+<td style="text-align: right;">-0.00001</td>
+<td style="text-align: right;">-0.00010</td>
+<td style="text-align: right;">0.99992</td>
+<td style="text-align: right;">-0.00013</td>
+<td style="text-align: right;">0.99997</td>
+</tr>
+<tr class="odd">
+<td>Linear leak</td>
+<td style="text-align: right;">0.25276</td>
+<td style="text-align: right;">-0.00017</td>
+<td style="text-align: right;">0.99997</td>
+<td style="text-align: right;">-0.00012</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="even">
+<td>Rectified leak</td>
+<td style="text-align: right;">-0.00019</td>
+<td style="text-align: right;">-0.00033</td>
+<td style="text-align: right;">0.99988</td>
+<td style="text-align: right;">0.05465</td>
+<td style="text-align: right;">1.00000</td>
+</tr>
+<tr class="odd">
+<td>Squared leak</td>
+<td style="text-align: right;">-0.00014</td>
+<td style="text-align: right;">-0.00037</td>
+<td style="text-align: right;">0.99989</td>
+<td style="text-align: right;">0.07453</td>
+<td style="text-align: right;">1.00000</td>
+</tr>
+<tr class="even">
+<td>Product register</td>
+<td style="text-align: right;">-0.00026</td>
+<td style="text-align: right;">-0.00012</td>
+<td style="text-align: right;">0.99993</td>
+<td style="text-align: right;">1.00000</td>
+<td style="text-align: right;">0.99977</td>
+</tr>
+</tbody>
+</table>
+<p>Straight channel check at width 12, viscosity 0.1, uniform drive
+0.0001, no drag, linear mode, 2,000 ticks. Relative L2 error against
+plane Poiseuille flow = 0.00875.</p>
+<h2 id="Results-matched-chamber-trials">Matched chamber trials</h2>
+<p>Default settings and eight signed probes. Each pair uses independent
+train/test sequences of 1,024 symbols each after 80 symbols of washout,
+then drops the first eight rows for lag alignment. Test seed = training
+seed + 1000.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Seed</th>
+<th>Dynamics</th>
+<th style="text-align: right;">Lag 1</th>
+<th style="text-align: right;">Product</th>
+<th style="text-align: right;">P₂</th>
+<th style="text-align: right;">Effective dimension</th>
+<th style="text-align: right;">Peak speed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>12</td>
+<td>Linear</td>
+<td style="text-align: right;">0.95149</td>
+<td style="text-align: right;">-0.01885</td>
+<td style="text-align: right;">-0.00739</td>
+<td style="text-align: right;">1.81030</td>
+<td style="text-align: right;">0.07012</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Quadratic</td>
+<td style="text-align: right;">0.94626</td>
+<td style="text-align: right;">-0.00427</td>
+<td style="text-align: right;">-0.00770</td>
+<td style="text-align: right;">1.81366</td>
+<td style="text-align: right;">0.07005</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>Linear</td>
+<td style="text-align: right;">0.95366</td>
+<td style="text-align: right;">-0.02046</td>
+<td style="text-align: right;">-0.01897</td>
+<td style="text-align: right;">1.80150</td>
+<td style="text-align: right;">0.08629</td>
+</tr>
+<tr class="even">
+<td>23</td>
+<td>Quadratic</td>
+<td style="text-align: right;">0.94866</td>
+<td style="text-align: right;">0.00825</td>
+<td style="text-align: right;">-0.01946</td>
+<td style="text-align: right;">1.80256</td>
+<td style="text-align: right;">0.08550</td>
+</tr>
+<tr class="odd">
+<td>34</td>
+<td>Linear</td>
+<td style="text-align: right;">0.94646</td>
+<td style="text-align: right;">0.00541</td>
+<td style="text-align: right;">0.00139</td>
+<td style="text-align: right;">1.77334</td>
+<td style="text-align: right;">0.07193</td>
+</tr>
+<tr class="even">
+<td>34</td>
+<td>Quadratic</td>
+<td style="text-align: right;">0.94221</td>
+<td style="text-align: right;">0.01638</td>
+<td style="text-align: right;">0.00069</td>
+<td style="text-align: right;">1.77229</td>
+<td style="text-align: right;">0.07129</td>
+</tr>
+<tr class="odd">
+<td>45</td>
+<td>Linear</td>
+<td style="text-align: right;">0.95065</td>
+<td style="text-align: right;">-0.01087</td>
+<td style="text-align: right;">-0.00023</td>
+<td style="text-align: right;">1.77097</td>
+<td style="text-align: right;">0.06619</td>
+</tr>
+<tr class="even">
+<td>45</td>
+<td>Quadratic</td>
+<td style="text-align: right;">0.94660</td>
+<td style="text-align: right;">-0.00542</td>
+<td style="text-align: right;">0.00061</td>
+<td style="text-align: right;">1.77206</td>
+<td style="text-align: right;">0.06596</td>
+</tr>
+<tr class="odd">
+<td>56</td>
+<td>Linear</td>
+<td style="text-align: right;">0.95256</td>
+<td style="text-align: right;">-0.00756</td>
+<td style="text-align: right;">-0.00471</td>
+<td style="text-align: right;">1.78349</td>
+<td style="text-align: right;">0.06827</td>
+</tr>
+<tr class="even">
+<td>56</td>
+<td>Quadratic</td>
+<td style="text-align: right;">0.94681</td>
+<td style="text-align: right;">0.01226</td>
+<td style="text-align: right;">-0.00785</td>
+<td style="text-align: right;">1.78439</td>
+<td style="text-align: right;">0.07005</td>
+</tr>
+</tbody>
+</table>
+<p>Mean paired product improvement = 0.01590. Range across seed pairs =
+0.00545 to 0.02870. These are exploratory repeats on one grid, with no
+measurement noise. The range is not a confidence interval.</p>
+<p>Additional assertions cover signed separation, duplicated probes,
+invalid records, matched inputs, floor truncation, mass conservation,
+and positive and negative readout controls.</p>
+<h2 id="Results-observation-ablation">Observation ablation</h2>
+<p>Same trajectories. Entries are test R² for the delayed product. The
+extra probes and noise test are exploratory, chosen after seeing the
+first sparse results.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Seed</th>
+<th>Model</th>
+<th style="text-align: right;">8 axial</th>
+<th style="text-align: right;">32 mixed</th>
+<th style="text-align: right;">8 transverse</th>
+<th style="text-align: right;">32 mixed + noise</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>12</td>
+<td>Linear</td>
+<td style="text-align: right;">-0.01885</td>
+<td style="text-align: right;">-0.01932</td>
+<td style="text-align: right;">-0.00963</td>
+<td style="text-align: right;">-0.03893</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Quadratic</td>
+<td style="text-align: right;">-0.00427</td>
+<td style="text-align: right;">0.22234</td>
+<td style="text-align: right;">-0.00471</td>
+<td style="text-align: right;">0.17591</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>Linear</td>
+<td style="text-align: right;">-0.02046</td>
+<td style="text-align: right;">-0.03527</td>
+<td style="text-align: right;">-0.02290</td>
+<td style="text-align: right;">-0.06078</td>
+</tr>
+<tr class="even">
+<td>23</td>
+<td>Quadratic</td>
+<td style="text-align: right;">0.00825</td>
+<td style="text-align: right;">0.21878</td>
+<td style="text-align: right;">-0.01546</td>
+<td style="text-align: right;">0.18745</td>
+</tr>
+<tr class="odd">
+<td>34</td>
+<td>Linear</td>
+<td style="text-align: right;">0.00541</td>
+<td style="text-align: right;">-0.01530</td>
+<td style="text-align: right;">-0.00387</td>
+<td style="text-align: right;">-0.03116</td>
+</tr>
+<tr class="even">
+<td>34</td>
+<td>Quadratic</td>
+<td style="text-align: right;">0.01638</td>
+<td style="text-align: right;">0.22453</td>
+<td style="text-align: right;">0.00386</td>
+<td style="text-align: right;">0.18729</td>
+</tr>
+<tr class="odd">
+<td>45</td>
+<td>Linear</td>
+<td style="text-align: right;">-0.01087</td>
+<td style="text-align: right;">-0.01205</td>
+<td style="text-align: right;">-0.00391</td>
+<td style="text-align: right;">-0.03119</td>
+</tr>
+<tr class="even">
+<td>45</td>
+<td>Quadratic</td>
+<td style="text-align: right;">-0.00542</td>
+<td style="text-align: right;">0.21778</td>
+<td style="text-align: right;">0.01052</td>
+<td style="text-align: right;">0.18737</td>
+</tr>
+<tr class="odd">
+<td>56</td>
+<td>Linear</td>
+<td style="text-align: right;">-0.00756</td>
+<td style="text-align: right;">-0.02459</td>
+<td style="text-align: right;">-0.00367</td>
+<td style="text-align: right;">-0.03943</td>
+</tr>
+<tr class="even">
+<td>56</td>
+<td>Quadratic</td>
+<td style="text-align: right;">0.01226</td>
+<td style="text-align: right;">0.24331</td>
+<td style="text-align: right;">0.00298</td>
+<td style="text-align: right;">0.19712</td>
+</tr>
+</tbody>
+</table>
+<p>Mixed adds horizontal and vertical momentum at x = 5,15,25,35,45,55
+and y = 13,18 (nearest fluid cell). Transverse uses only vertical
+components from the first eight added sites in row order. Noise is
+independent uniform additive perturbation within ±0.0001 lattice units
+per measurement. No electronics or contact model is implied.</p>
+<hr><a href="simulator.html">Open the simulator ↗</a> · <a href="index.html">Back to the project</a></article>
+</main><script src="theme.js"></script>
+<script>
+function read(){
+  const books=[...document.querySelectorAll('[data-book]')]
+  const selected=books.find(b=>b.dataset.book===location.hash.slice(1))||books[0]
+  books.forEach(b=>b.hidden=b!==selected)
+  for(const link of document.querySelectorAll('.reader-links a')){
+    if(link.hash==='#'+selected.dataset.book)link.setAttribute('aria-current','page')
+    else link.removeAttribute('aria-current')
+  }
+  document.title=selected.querySelector('h1').textContent+' · VORTEX'
+  window.scrollTo({top:0,behavior:'instant'})
+}
+addEventListener('hashchange',read)
+read()
+</script></body></html>

@@ -1,37 +1,93 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VORTEX · Transport lab</title>
-<style>
-*{box-sizing:border-box}body{background:#08141e;color:#edf5f5;font:15px/1.5 system-ui;margin:0}main{max-width:1280px;margin:auto;padding:3vw}header,.line,.stats,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:24px}h1{letter-spacing:.16em;font-size:26px;margin:0}h2{font-size:18px;margin:0}small,label,p{color:#b1c4d1}small,.tag,output,b{font:13px monospace}b,output,.tag{color:#67efd6}section{display:grid;grid-template-columns:2fr 1fr;gap:16px}article{border:1px solid #284052;background:#101f2d;border-radius:16px;padding:20px;min-width:0}button,select{background:#193449;border:1px solid #355267;border-radius:7px;padding:8px 12px;color:white;cursor:pointer;font:inherit}button:hover{border-color:#74f4cf}button.primary{background:#74f4cf;color:#08292e;font-weight:bold}canvas{display:block;width:100%}#map{touch-action:none;cursor:crosshair;margin:18px 0;border-radius:9px}input{accent-color:#67efd6;width:100%;margin:10px 0}input[type=checkbox]{width:auto}label{display:block}output{float:right}.controls{margin-top:16px}.controls label{flex:1;min-width:130px}hr{border:0;border-top:1px solid #294354;margin:18px 0}.stats strong{display:block;font:26px monospace;color:#ffe295}p{font-size:14px}#bar{height:5px;background:#24394b;margin:12px 0}#bar div{height:100%;background:#65e5cb}#msg{min-height:44px}a{color:#8cddd5}@media(max-width:850px){section{grid-template-columns:1fr}article{padding:14px}}
-</style>
-<main><header><div><h1>VORTEX</h1><small>CORELLIA LAB &nbsp; / &nbsp; TRANSPORT EXPERIMENT 01</small></div><span class="tag">D2Q9 &nbsp;·&nbsp; 64 × 32 &nbsp;·&nbsp; LATTICE UNITS</span></header>
-<section><article>
-<div class="line"><h2>Current chamber</h2><div><button id="pause">Pause</button> <button id="reset">Reset</button></div></div>
-<div class="line" style="margin-top:14px"><label>Probe layout <select id="layout"><option>Original eight</option><option>Optimized eight</option><option>Open chamber</option><option>Noise-aware eight</option></select></label><button id="apply">Load and test</button></div>
-<canvas id="map" width="960" height="480" aria-label="Simulated current vectors and eight draggable probes"></canvas>
-<div class="line"><small>← coral &nbsp; −jₓ &nbsp; / &nbsp; +jₓ &nbsp; aqua →</small><small>Auto scale ±<span id="scale"></span></small></div>
-<p>Drag a numbered probe to sample signed horizontal current. The channel wraps left to right. Arrows show local flow direction.</p>
-<div class="line"><select id="model" aria-label="Transport"><option value="1">Quadratic transport</option><option value="0">Linear control</option></select><select id="drive" aria-label="Preview drive"><option>Pulse train</option><option>Sine</option><option>Random</option><option>Zero</option></select><button id="inject">Inject pulse</button></div>
-<details><summary>How do these modes differ?</summary><p>Both flows remember earlier pulses. In the linear control, responses simply add. Quadratic transport includes products of momentum components, so a new pulse can interact with what the previous pulse left behind. The matched test asks whether a linear readout can recover that interaction.</p></details>
-<div class="controls" id="controls"></div>
-<hr><div class="line"><small>PREVIEW &nbsp; / &nbsp; drive in gold · probe 1 in aqua</small><small id="peak"></small></div>
-<canvas id="trace" width="800" height="106"></canvas>
-</article>
-<article>
-<div class="line"><h2>Black-box SysID</h2><b id="n">8 channels</b></div>
-<label><input type="checkbox" id="blind" checked> Restrict analysis to probes</label>
-<label><input type="checkbox" id="noise"> Add test and training noise (±0.0001)</label>
-<p id="scope"></p>
-<button id="run" class="primary">Run matched test</button> <button id="save" disabled>Export</button>
-<div id="bar"><div id="progress"></div></div><p id="msg" role="status"></p>
-<div class="stats"><div><small>Product R²</small><strong id="prod">—</strong></div><div><small>Linear control</small><strong id="base">—</strong></div></div>
-<p>Can a linear readout predict u(t−1) × u(t−2)? Negative scores lose to the test mean. The comparison always uses identical random drives.</p>
-<hr><small>HELD-OUT MEMORY &nbsp; / &nbsp; R² BY LAG</small>
-<canvas id="lags" width="420" height="200"></canvas>
-<div class="line"><small>Quadratic target P₂</small><b id="sq">—</b></div>
-<div class="line"><small>Effective dimension</small><b id="dim">—</b></div>
-<div class="line"><small>Mean forward residual</small><b id="res">—</b></div>
-<hr><p>Only signed measurements reach the analysis worker. Each run trains and tests on separate records. Preview pulses do not enter the benchmark.</p>
-</article></section>
-<p>Dimensionless viscous flow with momentum loss. Virtual probes measure local momentum, not terminal voltage. <a href="Protocol.md">Protocol</a> · <a href="Results.md">Control runs</a></p></main>
-<script src="fluid.js"></script><script src="sysid.js"></script><script src="lab.js"></script></html>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VORTEX · Can a current remember?</title>
+<link rel="stylesheet" href="perspective.css">
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23c8643b'/%3E%3Cpath d='M8 22h16v-3H21v-4h-3v-3h-4v3h-3v4H8z' fill='%23fdfbf7'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Can eight measurements recover the product of two earlier pulses? Explore a simulated electron fluid and the workbench question behind it."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="op-header">
+      <div class="op-header-inner">
+        <a href="#top" class="op-brand">
+          <span class="op-brand-dot" aria-hidden="true"></span>
+          <span class="op-brand-text">CorelliaLab // VORTEX</span>
+        </a>
+
+        <nav class="op-nav-right" aria-label="Primary navigation">
+          <a href="#demos" class="op-nav-link">Try it</a>
+          <a href="#monographs" class="op-nav-link">Monographs</a>
+          <a href="#overview" class="op-nav-link hide-sm">Overview</a>
+          <a
+            href="https://github.com/CorelliaLab/electron_hydrodynamic_reservoir"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="op-nav-link hide-sm"
+            >GitHub ↗</a
+          >
+          <button
+            type="button"
+            class="op-theme-btn"
+            id="btn-theme-toggle"
+            title="Toggle warm linen / archival dark theme"
+            aria-label="Toggle color theme"
+          >
+            <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="op-main" id="top">
+
+<section class="op-hero">
+<div class="op-coord">December 2026 <span class="op-coord-accent">/</span> Physical computing · Simulation study</div>
+<h1 class="op-title">Can an electric current remember two pulses?</h1>
+<p class="op-subtitle">Imagine a piece of material on your workbench. You can send signals through it and measure a few spots. How would you find out if it could do a calculation?</p>
+<div class="op-pill-row"><a class="op-pill primary" href="simulator.html"><span class="pill-dot terracotta"></span>Try the simulator ↗</a><a class="op-pill" href="monographs.html#Workbench"><span class="pill-dot sage"></span>Read the experiment</a><a class="op-pill" href="#overview">Why it matters ↓</a></div>
+</section>
+<section class="video-card" aria-label="Interactive walkthrough">
+<div class="video-meta-bar"><span class="video-meta-title">WALKTHROUGH / <span id="count">01</span> OF 04</span><button id="play" class="op-pill">Pause flow</button></div>
+<div class="stage"><div><canvas id="flow" width="960" height="480" aria-label="Simulated flow in a chamber. Gold dots mark measurement sites."></canvas>
+<div class="key"><span>← Coral flows left</span><span>● Probe</span><span>Aqua flows right →</span></div></div>
+<div class="caption" aria-live="polite"><div id="metric"></div><h2 id="chapter"></h2><p id="story"></p><button id="next">Next step →</button></div></div>
+<p class="study-note">The moving flow illustrates two pulses. Scores shown here summarize five separate tests with random inputs. A score of 1 is perfect. Zero matches guessing the average.</p><div class="video-chapters"><button type="button" class="chap-btn"><span class="chap-time">01</span><span class="chap-name">Send two pulses</span></button><button type="button" class="chap-btn"><span class="chap-time">02</span><span class="chap-name">Look for a trace</span></button><button type="button" class="chap-btn"><span class="chap-time">03</span><span class="chap-name">Move eight probes</span></button><button type="button" class="chap-btn"><span class="chap-time">04</span><span class="chap-name">Change the chamber</span></button></div>
+</section>
+<section class="sec-block" id="demos"><div class="sec-head"><div><div class="sec-kicker">01 / Experiments</div><h2 class="sec-title">Try it yourself</h2></div></div>
+<div class="slim-list"><a class="slim-row" href="simulator.html"><span class="slim-badge sage">Start</span><span class="slim-body"><span class="slim-name">Run the original eight</span><span class="slim-desc">See how well the flow remembers a pulse.</span></span><span class="slim-cta">↗</span></a>
+<a class="slim-row" href="simulator.html?layout=1"><span class="slim-badge sage">Compare</span><span class="slim-body"><span class="slim-name">Move only the probes</span><span class="slim-desc">Keep the chamber unchanged and test eight new locations.</span></span><span class="slim-cta">↗</span></a>
+<a class="slim-row" href="simulator.html?layout=2"><span class="slim-badge sage">Explore</span><span class="slim-body"><span class="slim-name">Remove the obstacle</span><span class="slim-desc">Try the strongest clean layout, then add measurement noise.</span></span><span class="slim-cta">↗</span></a></div></section>
+<section class="sec-block" id="monographs"><div class="sec-head"><div><div class="sec-kicker">02 / Monographs &amp; lab notes</div><h2 class="sec-title">Follow the evidence</h2></div></div><div class="slim-list"><a class="slim-row" href="monographs.html#Workbench"><span class="slim-badge sage">01</span><span class="slim-body"><span class="slim-name">The kitchen workbench question</span><span class="slim-desc">A plain-language account of the experiment.</span></span><span class="slim-cta">↗</span></a>
+<a class="slim-row" href="monographs.html#SysID"><span class="slim-badge sage">02</span><span class="slim-body"><span class="slim-name">What can terminals tell us?</span><span class="slim-desc">How to test an object you cannot see inside.</span></span><span class="slim-cta">↗</span></a>
+<a class="slim-row" href="monographs.html#Literature"><span class="slim-badge sage">03</span><span class="slim-body"><span class="slim-name">Electron fluids and physical computation</span><span class="slim-desc">What other labs have measured.</span></span><span class="slim-cta">↗</span></a>
+<a class="slim-row" href="monographs.html#Placement"><span class="slim-badge sage">04</span><span class="slim-body"><span class="slim-name">The eight-probe search</span><span class="slim-desc">Design choices, fresh tests and physical limits.</span></span><span class="slim-cta">↗</span></a>
+<a class="slim-row" href="monographs.html#Protocol"><span class="slim-badge sage">05</span><span class="slim-body"><span class="slim-name">Reproduce the study</span><span class="slim-desc">A guide to the solver and toolkit.</span></span><span class="slim-cta">↗</span></a>
+<a class="slim-row" href="monographs.html#Results"><span class="slim-badge sage">06</span><span class="slim-body"><span class="slim-name">Control runs</span><span class="slim-desc">Tables and checks against known systems.</span></span><span class="slim-cta">↗</span></a></div></section>
+<section class="sec-block" id="overview"><div class="sec-head"><div><div class="sec-kicker">03 / The idea</div><h2 class="sec-title">Why look for computation in a material?</h2></div></div>
+<div class="overview-card survey-grid"><div class="overview-prose"><p>A sensor on a robot feels a bump. Its reading depends on how the robot was moving a moment earlier. A material that holds a short trace of that motion might help a simple circuit tell a tap from a sustained push.</p>
+<p>VORTEX starts with a smaller question we can score exactly. Send in two numbers as pulses. Can a weighted sum of eight readings recover their product? The material supplies the changing state. We train the weights that read it. Researchers call this <strong>physical reservoir computing</strong>.</p>
+<p>In our model, moving just eight probes turned a nearly useless prediction into one that beat our original 32 measurements. That gives a builder a reason to try moving a contact before discarding a prototype.</p>
+<p><strong>What remains open?</strong> We sampled a simulated fluid. Real contacts, weaker signals and slower electronics may erase the effect. No graphene device has been built here.</p></div></div></section>
+</main><footer class="op-footer">CORELLIA LAB / VORTEX <div class="op-footer-links"><a href="https://github.com/CorelliaLab/colonize">Open Perspective · Colonize</a> <a href="#top">Top ↑</a></div></footer>
+<script src="theme.js"></script><script src="fluid.js"></script><script src="walk.js"></script></body></html>

@@ -6,13 +6,21 @@ const fields=[
  ['nu','Viscosity',.06,.22,.01,.09],['drag','Momentum loss',.004,.04,.002,.008],
  ['cavity','Cavity depth',0,9,1,9],['radius','Obstacle radius',0,4,1,3],
  ['force','Drive amplitude',.0003,.0021,.0001,.0015],['steps','Ticks / symbol',4,18,1,10]]
+const tips={
+  nu:'How strongly neighboring layers smooth out speed differences.',
+  drag:'How much motion fades each tick. More loss shortens the trace.',
+  cavity:'How far the channel widens above and below. Zero closes the pockets.',
+  radius:'Size of the round barrier. Zero removes it.',
+  force:'Strength of the push. Weak interactions can disappear in noise.',
+  steps:'How long each input lasts. Longer pulses give the previous one more time to fade.'
+}
 for(const [id,title,min,max,step,value] of fields){
   const l=document.createElement('label')
-  l.innerHTML=title+'<output id="o'+id+'"></output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">'
+  l.innerHTML=title+'<output id="o'+id+'"></output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" aria-label="'+title+'"><small>'+tips[id]+'</small>'
   el('controls').append(l);el(id).oninput=()=>reset()
 }
 function clear(){
-  serial++;last=null;el('save').disabled=true;el('progress').style.width='0%'
+  put('meaning','');serial++;last=null;el('save').disabled=true;el('progress').style.width='0%'
   for(const k of ['prod','base','sq','dim','res'])put(k,'—')
   el('lags').getContext('2d').clearRect(0,0,420,200)
   const blind=el('blind').checked
@@ -132,6 +140,13 @@ async function run(){
     put('prod',f(m.product));put('base',f(last.control.metrics.product));put('dim',f(m.dimension));put('sq',f(m.legendre2))
     const good=m.forwardResidual.filter(x=>x!==null)
     put('res',f(good.length?good.reduce((a,b)=>a+b)/good.length:null))
+    const baseline=last.control.metrics.product
+    const delta=m.product-baseline
+    put('meaning',!params.advect?'You selected the comparison model. Both columns show the same result. Choose quadratic transport to test interactions.':
+      m.product==null||baseline==null?'The score is undefined for this record.':
+      (m.product<=0?'The average guess did at least as well. ':'The readout reduced squared error by '+(100*m.product).toFixed(1)+'% versus the average guess. ')+
+      'Difference from linear control: '+(delta>0?'+':'')+delta.toFixed(3)+' R².')
+    el('lags').setAttribute('aria-label','Recall scores by lag: '+m.lags.map(f).join(', '))
     put('msg',params.advect?'Matched pair complete · seeds 12 / 1012':'Linear preview selected · both scores show the same control.')
     el('progress').style.width='100%'
     const g=el('lags').getContext('2d');g.font='15px monospace';g.textAlign='center'
@@ -146,4 +161,10 @@ el('save').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(last)],{type:'application/json'}))
   a.download='vortex.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
-reset(true);setInterval(advance,55);run()
+reset(true)
+const requested=Number(new URLSearchParams(location.search).get('layout'))
+if([1,2,3].includes(requested)){
+  el('layout').selectedIndex=requested
+  el('apply').click()
+}else run()
+setInterval(advance,55)

@@ -8,7 +8,7 @@ This is a dimensionless computational experiment. Probes sample simulated moment
 
 * [Black-box identification monograph](SysID.md) revisits Von Simmons' [2026 paper and toolkit](https://github.com/vs65497/PRC_SysID_Toolkit), including a source and code audit.
 * [Electron fluids and physical computation](Literature.md) reviews the evidence and proposes a device experiment.
-* Open [index.html](index.html) locally after downloading the repository, or serve this directory with Python's simple HTTP server. All calculations run locally. No package installation is needed.
+* Start at [Open Perspective](index.html) or launch the [simulator](simulator.html) directly. Extract all files first. The simulator works offline.
 * [Toolkit and experiment protocol](Protocol.md) covers recorded data, numerical controls and limitations. Run `node validate.js` to reproduce the [results](Results.md).
 
 The original notebooks and manuscript remain unchanged. The new analysis is a research prototype and has not undergone independent peer review.
@@ -16,3 +16,9 @@ The original notebooks and manuscript remain unchanged. The new analysis is a re
 ## Probe placement study
 
 [Eight-probe search, geometry comparison and physical limits](Placement.md) includes the frozen layouts, reproduction steps and drive sensitivity. In the simulator select **Optimized eight** or **Open chamber**, then **Load and test**. Use the same noise setting for comparisons. The matched test uses the model dropdown for its first run and a linear baseline for its second.
+
+## Open Perspective
+
+Start with [the workbench monograph](Workbench.md). The [landing page](index.html) adapts the layout and stylesheet from [CorelliaLab/colonize](https://github.com/CorelliaLab/colonize/tree/5c28e0aea6fe1f6602832cf82c2be945713b988d/src/landing). Its four chapters use live solver output and archived scores from holdout.csv. Open a demo directly with simulator.html?layout=1, 2 or 3. Optional web fonts fall back to local fonts.
+
+The [reader](monographs.html) is prebuilt for offline use. After changing any of the six Markdown chapters, run `python build_reader.py` with Pandoc 3 installed. Run `node check-site.js` to check published navigation, presets, walkthrough and analysis logic without a browser.
