@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VORTEX · Transport lab</title>
+<style>
+*{box-sizing:border-box}body{background:#08141e;color:#edf5f5;font:15px/1.5 system-ui;margin:0}main{max-width:1280px;margin:auto;padding:3vw}header,.line,.stats,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:24px}h1{letter-spacing:.16em;font-size:26px;margin:0}h2{font-size:18px;margin:0}small,label,p{color:#b1c4d1}small,.tag,output,b{font:13px monospace}b,output,.tag{color:#67efd6}section{display:grid;grid-template-columns:2fr 1fr;gap:16px}article{border:1px solid #284052;background:#101f2d;border-radius:16px;padding:20px;min-width:0}button,select{background:#193449;border:1px solid #355267;border-radius:7px;padding:8px 12px;color:white;cursor:pointer;font:inherit}button:hover{border-color:#74f4cf}button.primary{background:#74f4cf;color:#08292e;font-weight:bold}canvas{display:block;width:100%}#map{touch-action:none;cursor:crosshair;margin:18px 0;border-radius:9px}input{accent-color:#67efd6;width:100%;margin:10px 0}input[type=checkbox]{width:auto}label{display:block}output{float:right}.controls{margin-top:16px}.controls label{flex:1;min-width:130px}hr{border:0;border-top:1px solid #294354;margin:18px 0}.stats strong{display:block;font:26px monospace;color:#ffe295}p{font-size:14px}#bar{height:5px;background:#24394b;margin:12px 0}#bar div{height:100%;background:#65e5cb}#msg{min-height:44px}a{color:#8cddd5}@media(max-width:850px){section{grid-template-columns:1fr}article{padding:14px}}
+</style>
+<main><header><div><h1>VORTEX</h1><small>CORELLIA LAB &nbsp; / &nbsp; TRANSPORT EXPERIMENT 01</small></div><span class="tag">D2Q9 &nbsp;·&nbsp; 64 × 32 &nbsp;·&nbsp; LATTICE UNITS</span></header>
+<section><article>
+<div class="line"><h2>Current chamber</h2><div><button id="pause">Pause</button> <button id="reset">Reset</button></div></div>
+<canvas id="map" width="960" height="480" aria-label="Simulated current vectors and eight draggable probes"></canvas>
+<div class="line"><small>← coral &nbsp; −jₓ &nbsp; / &nbsp; +jₓ &nbsp; aqua →</small><small>Auto scale ±<span id="scale"></span></small></div>
+<p>Drag a numbered probe to sample signed horizontal current. The channel wraps left to right. Arrows show local flow direction.</p>
+<div class="line"><select id="model" aria-label="Transport"><option value="1">Quadratic transport</option><option value="0">Linear control</option></select><select id="drive" aria-label="Preview drive"><option>Pulse train</option><option>Sine</option><option>Random</option><option>Zero</option></select><button id="inject">Inject pulse</button></div>
+<div class="controls" id="controls"></div>
+<hr><div class="line"><small>PREVIEW &nbsp; / &nbsp; drive in gold · probe 1 in aqua</small><small id="peak"></small></div>
+<canvas id="trace" width="800" height="106"></canvas>
+</article>
+<article>
+<div class="line"><h2>Black-box SysID</h2><b id="n">8 channels</b></div>
+<label><input type="checkbox" id="blind" checked> Restrict analysis to probes</label>
+<p id="scope"></p>
+<button id="run" class="primary">Run matched test</button> <button id="save" disabled>Export</button>
+<div id="bar"><div id="progress"></div></div><p id="msg" role="status"></p>
+<div class="stats"><div><small>Product R²</small><strong id="prod">—</strong></div><div><small>Linear control</small><strong id="base">—</strong></div></div>
+<p>Can a linear readout predict u(t−1) × u(t−2)? Negative scores lose to the test mean. The comparison always uses identical random drives.</p>
+<hr><small>HELD-OUT MEMORY &nbsp; / &nbsp; R² BY LAG</small>
+<canvas id="lags" width="420" height="200"></canvas>
+<div class="line"><small>Quadratic target P₂</small><b id="sq">—</b></div>
+<div class="line"><small>Effective dimension</small><b id="dim">—</b></div>
+<div class="line"><small>Mean forward residual</small><b id="res">—</b></div>
+<hr><p>Only signed measurements reach the analysis worker. Each run trains and tests on separate records. Preview pulses do not enter the benchmark.</p>
+</article></section>
+<p>Dimensionless viscous flow with momentum loss. Virtual probes measure local momentum, not terminal voltage. <a href="Protocol.md">Protocol</a> · <a href="Results.md">Control runs</a></p></main>
+<script src="fluid.js"></script><script src="sysid.js"></script><script src="lab.js"></script></html>
